@@ -1,0 +1,100 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">Scoreboard</h1>
+
+  <div class="bg-white shadow-md rounded-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-gray-700">Filter Measurements</h2>
+    <%= form_with url: measurements_path, method: :get, class: "space-y-4", data: { turbo_frame: "scoreboard_results" } do %>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <%= label_tag :name_filter, "Name", class: "block text-sm font-medium text-gray-700" %>
+          <%= text_field_tag :name_filter, params[:name_filter], placeholder: "Filter by name...", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" %>
+        </div>
+        <!--        <div>-->
+        <%#= label_tag :layout_filter, "Layout", class: "block text-sm font-medium text-gray-700" %>
+        <%#= select_tag :layout_filter, options_for_select(Measurement.distinct.pluck(:layout).compact.sort, params[:layout_filter]), { include_blank: "Any Layout" }, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" %>
+        <!--        </div>-->
+        <!--        <div>-->
+        <%#= label_tag :speed_wpm_min, "WPM Min", class: "block text-sm font-medium text-gray-700" %>
+        <%#= number_field_tag :speed_wpm_min, params[:speed_wpm_min], placeholder: "Min WPM", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" %>
+        <!--        </div>-->
+        <!--        <div>-->
+        <%#= label_tag :speed_wpm_max, "WPM Max", class: "block text-sm font-medium text-gray-700" %>
+        <%#= number_field_tag :speed_wpm_max, params[:speed_wpm_max], placeholder: "Max WPM", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" %>
+        <!--        </div>-->
+        <!--        <div>-->
+        <%#= label_tag :accuracy_min, "Accuracy Min", class: "block text-sm font-medium text-gray-700" %>
+        <%#= number_field_tag :accuracy_min, params[:accuracy_min], placeholder: "Min Accuracy (0.0-1.0)", step: "0.01", min: "0", max: "1", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" %>
+        <!--        </div>-->
+        <!--        <div>-->
+        <%#= label_tag :accuracy_max, "Accuracy Max", class: "block text-sm font-medium text-gray-700" %>
+        <%#= number_field_tag :accuracy_max, params[:accuracy_max], placeholder: "Max Accuracy (0.0-1.0)", step: "0.01", min: "0", max: "1", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" %>
+        <!--        </div>-->
+        <!--        <div>-->
+        <%#= label_tag :measured_at_start, "Date From", class: "block text-sm font-medium text-gray-700" %>
+        <%#= date_field_tag :measured_at_start, params[:measured_at_start], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" %>
+        <!--        </div>-->
+        <!--        <div>-->
+        <%#= label_tag :measured_at_end, "Date To", class: "block text-sm font-medium text-gray-700" %>
+        <%#= date_field_tag :measured_at_end, params[:measured_at_end], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" %>
+        <!--        </div>-->
+      </div>
+      <div class="flex space-x-4 mt-4">
+        <%= submit_tag "Apply Filters", class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 cursor-pointer" %>
+        <%= link_to "Reset Filters", measurements_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+      </div>
+    <% end %>
+  </div>
+
+  <%= turbo_frame_tag "scoreboard_results" do %>
+    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+        <tr>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <%= link_to "Name", measurements_path(sort: :name, direction: sort_direction == "asc" && sort_column == "name" ? "desc" : "asc", **filter_params), class: "hover:text-indigo-600" %>
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <%= link_to "Layout", measurements_path(sort: :layout, direction: sort_direction == "asc" && sort_column == "layout" ? "desc" : "asc", **filter_params), class: "hover:text-indigo-600" %>
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <%= link_to "Speed (WPM)", measurements_path(sort: :speed_wpm, direction: sort_direction == "asc" && sort_column == "speed_wpm" ? "desc" : "asc", **filter_params), class: "hover:text-indigo-600" %>
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <%= link_to "Accuracy", measurements_path(sort: :accuracy, direction: sort_direction == "asc" && sort_column == "accuracy" ? "desc" : "asc", **filter_params), class: "hover:text-indigo-600" %>
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <%= link_to "Performance", measurements_path(sort: :performance, direction: sort_direction == "asc" && sort_column == "performance" ? "desc" : "asc", **filter_params), class: "hover:text-indigo-600" %>
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Previous
+            Week Performance
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <%= link_to "Date of Measurement", measurements_path(sort: :measured_at, direction: sort_direction == "asc" && sort_column == "measured_at" ? "desc" : "asc", **filter_params), class: "hover:text-indigo-600" %>
+          </th>
+        </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+        <% if @measurements.empty? %>
+          <tr>
+            <td colspan="8" class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">No measurements
+              found.
+            </td>
+          </tr>
+        <% else %>
+          <% @measurements.each_with_index do |measurement, index| %>
+            <tr class="<%= cycle('bg-white', 'bg-gray-50') %>">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= index + 1 %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= measurement.contestant.name %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= measurement.layout %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= measurement.speed_wpm %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= measurement.performance %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= measurement.created_at.to_formatted_s(:long) %></td>
+            </tr>
+          <% end %>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>
